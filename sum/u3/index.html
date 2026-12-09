@@ -52,6 +52,23 @@ mark{background:#ffe2c9;padding:0 2px}
 .empty{text-align:center;font-weight:800;color:#6b6457;padding:30px}
 @media(max-width:600px){.hero h1{font-size:24px}.grid{columns:1}.card .bd{font-size:14.5px}}
 @media print{.hdr,.tools{display:none}}
+
+/* mobile-polish */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:rgba(255,106,19,.18)}
+button,a,.tab,.chip,.cb,input{touch-action:manipulation}
+input,select,textarea{font-size:16px!important}
+.dm,.cv,.ch .h,.qt{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+img,svg{max-width:100%}
+
+@media(max-width:600px){
+ .tab{min-height:40px;padding:6px 14px;font-size:13.5px}
+ .chip{min-height:38px;padding:6px 12px;font-size:13px}
+ .tabs{-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+ .tab{scroll-snap-align:start}
+ .unit{font-size:12.5px;line-height:1.4}
+}
+/* end-mobile */
 </style></head><body>
 <div class="hdr"><div class="top"><div class="brand">الناصر <b>في</b> الرياضيات</div><div class="unit">ملخص الوحدة الثالثة ◆ النهايات والمشتقات</div></div><div class="tabs" id="tabs"></div></div>
 <div class="wrap">
