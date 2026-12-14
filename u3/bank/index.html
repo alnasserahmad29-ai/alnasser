@@ -265,7 +265,7 @@ function home(n){clearTimeout(timer);cur=null;$('bar').hidden=true;if(n)tabL=n;
   $('qgo').onclick=goN;$('qn').onkeydown=e=>{if(e.key==='Enter')goN();};
   scrollTo(0,0);}
 function route(){const h=decodeURIComponent(location.hash.slice(1));
-  if(BANK.Q[h])openQ(h);else{const m=h.match(/^L([1-4])$/);home(m?+m[1]:0);}}
+  if(BANK.Q[h])openQ(h);else{const m=h.match(/^L([1-6])$/);home(m?+m[1]:0);}}
 $('bPlay').onclick=()=>{if(!cur)return;playing=!playing;if(playing&&idx>=cur.steps.length-1){$('sl').innerHTML='';idx=-1;lastFig=null;go(0);return;}schedule();};
 $('bNext').onclick=()=>{playing=false;if(idx<cur.steps.length-1)go(idx+1);schedule();};
 $('bPrev').onclick=()=>{playing=false;go(idx-1,false);schedule();};
