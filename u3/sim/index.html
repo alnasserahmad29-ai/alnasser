@@ -138,6 +138,10 @@ img,svg{max-width:100%}
  .bar2 .cb{padding:0 8px;font-size:14px;min-width:0}
  .bar2 .cnt{font-size:13px;min-width:0;padding:0 2px}
 }
+@media(max-width:600px){
+ #ltab table.gt{font-size:11.5px!important}
+ #ltab table.gt td{padding:1px 3px}
+}
 /* end-mobile */
 </style></head><body>
 <div class="hdr"><div class="unit" id="ttl">الوحدة الثالثة <b>◆</b> النهايات والمشتقات</div><div class="bands"><i></i><i></i><i></i><i></i></div></div>
@@ -215,12 +219,16 @@ function limPlot(el,pl,st){const L2=[];const{xmin,xmax,ymin,ymax}=pl,gl=14,gr=14
     const dr=(x,f,col,val,side)=>{if(f==null)return;let y=f(x);const off=!isFinite(y)||y>ymax||y<ymin;const yc=Math.max(ymin+.05,Math.min(ymax-.05,isFinite(y)?y:ymax));
       s+=`<line x1="${X(x)}" y1="${Y(yc)}" x2="${X(0)}" y2="${Y(yc)}" stroke="${col}" stroke-dasharray="5 4" stroke-width="1.8"/>`;
       s+=`<circle cx="${X(x)}" cy="${Y(yc)}" r="8" fill="${col}" stroke="#fff" stroke-width="2.5"/>`;
-      Lb(X(x)+(side<0?-16:16),Y(yc)+(Y(yc)<40?16:-16),(off?'\\to\\infty':nf(y,2)),(side<0?'r ':'l ')+'bg',col);};
-    if(q.side!=='r')dr(q.a-st.d,st.fl,LC,null,-1);if(q.side!=='l')dr(q.a+st.d,st.fr,RC,null,1);}
+      if(X(x)<96)side=1;else if(X(x)>LW-96)side=-1;Lb(X(x)+(side<0?-16:16),Y(yc)+(Y(yc)<40?16:-16),(off?(y<ymin?'\\to-\\infty':'\\to\\infty'):nf(y,2)),(side<0?'r ':'l ')+'bg',col);};
+    if(q.side!=='r')dr(q.a-st.dl,st.fl,LC,null,-1);if(q.side!=='l')dr(q.a+st.dr,st.fr,RC,null,1);}
   s+=ends;el.innerHTML=`<svg viewBox="0 0 ${LW} ${LH}" role="img" aria-label="التمثيل البياني">${s}</svg>`+L2.join('');}
 /* اختيار الفرع المناسب لكل جهة */
-function sideFn(pl,part,a,dir){if(part.fn)return part.fn;const pc=(pl.pieces||[]).filter(p=>dir<0?(p.a<a-1e-9&&p.b>=a-0.6):(p.b>a+1e-9&&p.a<=a+0.6));
-  let best=pc.sort((u,v)=>dir<0?(v.b-u.b):(u.a-v.a))[0];if(!best)return null;return best.f;}
+function sideFn(pl,part,a,dir){if(part.fn)return part.fn;const best=sidePc(pl,a,dir);return best?best.f:null;}
+function sidePc(pl,a,dir){const pc=(pl.pieces||[]).filter(p=>dir<0?(p.a<a-1e-9&&p.b>=a-0.6):(p.b>a+1e-9&&p.a<=a+0.6));
+  let best=pc.sort((u,v)=>dir<0?(v.b-u.b):(u.a-v.a))[0];return best||null;}
+/* أبعد مسافة تبقى فيها النقطة على المنحنى نفسه وداخل الرسم */
+function farD(pl,a,dir){if(!pl)return 1;const p=sidePc(pl,a,dir),span=(pl.xmax-pl.xmin)*.32;if(!p)return span;const end=dir<0?a-p.a:p.b-a,m=(pl.ymax-pl.ymin)*.04;
+  let t=Math.min(span,end*.94);const ok=t=>{const y=p.f(a+dir*t);return isFinite(y)&&y<=pl.ymax-m&&y>=pl.ymin+m;};const s0=t;while(t>s0*.1&&!ok(t))t-=s0*.02;return t;}
 /* ---------- الصفحة ---------- */
 let LS=null,lraf=0;
 function limPage(key){const D=NL[key];LS={D,key,pi:0,qi:0,d:1,play:0};
@@ -244,24 +252,25 @@ function setQ(){const p=curPart();LS.d=1;LS.play=0;
   $('lqs').style.display=p.qs.length>1?'':'none';
   const q=p.qs[LS.qi];const pl=p.plot==='Q'?PQ:p.plot;LS.pl=pl;
   if(pl&&p.fnPlot){pl.pieces=[Object.assign({aEnd:'arrow',bEnd:'arrow'},p.fnPlot)];}
+  LS.hl=farD(pl,q.a,-1);LS.hr=farD(pl,q.a,1);
   LS.fl=pl?sideFn(pl,p,q.a,-1):null;LS.fr=pl?sideFn(pl,p,q.a,1):null;
   $('lgr').parentElement.style.display=pl?'':'none';ldraw();}
 function lrun(){if(!lraf)lraf=requestAnimationFrame(lloop);}
 let llast=0;function lloop(now){lraf=0;if(!LS||!LS.play){llast=0;ldraw();return;}const dt=Math.min(.06,(now-(llast||now))/1000);llast=now;LS.d=Math.max(0,LS.d-dt/5);if(LS.d<=0){LS.d=0;LS.play=0;llast=0;}ldraw();if(LS.play)lraf=requestAnimationFrame(lloop);}
 const fmtv=v=>v===Infinity?'+\\infty':v===-Infinity?'-\\infty':String(v);
 function ldraw(){const p=curPart(),q=p.qs[LS.qi],pl=LS.pl;const span=pl?(pl.xmax-pl.xmin)*.32:1;
-  const dd=Math.max(LS.d,0)**2*span+0.0005*span*(LS.d>0?1:0.02);
-  if(pl)limPlot($('lgr'),pl,{q,d:dd,fl:LS.fl,fr:LS.fr,xn:p.xn,hl:p.hl});
+  const dk=h=>Math.max(LS.d,0)**2*h+0.0005*h*(LS.d>0?1:0.02),dl=dk(pl?LS.hl:span),dr=dk(pl?LS.hr:span);
+  if(pl)limPlot($('lgr'),pl,{q,dl,dr,fl:LS.fl,fr:LS.fr,xn:p.xn,hl:p.hl});
   /* جدول القيم */
   const useL=q.side!=='r'||!!p.tab,useR=q.side!=='l'||!!p.tab;
   const fnm=(p.fnm||'f')+'('+(p.xn||'x')+')';const xs=[.1,.01,.001];const prog=1-LS.d;const shown=Math.min(3,Math.floor(prog*3.2+(LS.d===0?3:0)));
   let lx,ly,rx,ry;if(p.tab){({lx,ly,rx,ry}=p.tab);}else{const fl=p.fn||LS.fl,fr=p.fn||LS.fr;lx=xs.map(h=>q.a-h);rx=xs.map(h=>q.a+h).reverse();ly=fl?lx.map(x=>fl(x)):[];ry=fr?rx.map(x=>fr(x)):[];}
   const c=(v,i,side)=>{const vis=side<0?i<shown:(2-i)<shown;return `<td style="${vis?'':'color:transparent'}">${vis&&v!=null&&isFinite(v)?M(nf(v,4)):''}</td>`;};
     const gonly=!p.fn&&!p.tab;
-  if(gonly){const xl=q.a-dd,xr=q.a+dd,yl=LS.fl?LS.fl(xl):null,yr=LS.fr?LS.fr(xr):null;$('ltab').innerHTML=`<div class="read2" style="flex-direction:column;align-items:stretch;padding:10px">${useL?`<span style="border-color:${LC}">${M('\\color{#12a37f}{\\text{من اليسار: }'+(p.xn||'x')+'='+nf(xl,3)+'\\ \\Rightarrow\\ y\\approx'+(yl!=null&&Math.abs(yl)>999?(yl>0?'\\infty':'-\\infty'):nf(yl,2))+'}')}</span>`:''}${useR?`<span style="border-color:${RC}">${M('\\color{#ff6a13}{\\text{من اليمين: }'+(p.xn||'x')+'='+nf(xr,3)+'\\ \\Rightarrow\\ y\\approx'+(yr!=null&&isFinite(yr)&&Math.abs(yr)<1e3?nf(yr,2):(yr<0?'-\\infty':'\\infty'))+'}')}</span>`:''}<div class="tx" style="font-weight:700;color:var(--navy);text-align:center">نقرأ قيمة \u202Ay\u202C التي تقترب منها النقطتان من التمثيل البياني</div></div>`;}
+  if(gonly){const xl=q.a-dl,xr=q.a+dr,yl=LS.fl?LS.fl(xl):null,yr=LS.fr?LS.fr(xr):null;$('ltab').innerHTML=`<div class="read2" style="flex-direction:column;align-items:stretch;padding:10px">${useL?`<span style="border-color:${LC}"><b style="color:${LC}">من اليسار:</b> ${M('\\color{#12a37f}{'+(p.xn||'x')+'='+nf(xl,3)+'\\ \\Rightarrow\\ y\\approx'+(yl!=null&&Math.abs(yl)>999?(yl>0?'\\infty':'-\\infty'):nf(yl,2))+'}')}</span>`:''}${useR?`<span style="border-color:${RC}"><b style="color:${RC}">من اليمين:</b> ${M('\\color{#ff6a13}{'+(p.xn||'x')+'='+nf(xr,3)+'\\ \\Rightarrow\\ y\\approx'+(yr!=null&&isFinite(yr)&&Math.abs(yr)<1e3?nf(yr,2):(yr<0?'-\\infty':'\\infty'))+'}')}</span>`:''}<div class="tx" style="font-weight:700;color:var(--navy);text-align:center">نقرأ قيمة \u202Ay\u202C التي تقترب منها النقطتان من التمثيل البياني</div></div>`;}
   else $('ltab').innerHTML=`<div dir="ltr" style="overflow-x:auto;padding:8px 0"><table class="gt" style="font-size:13px"><tr><td>${M(p.xn||'x')}</td>${lx.map((x,i)=>`<td style="color:${LC};font-weight:900">${useL?M(nf(x,4)):''}</td>`).join('')}<td style="background:${NAVY};color:#fff">${M('\\color{white}{'+q.a+'}')}</td>${rx.map(x=>`<td style="color:${RC};font-weight:900">${useR?M(nf(x,4)):''}</td>`).join('')}</tr>
    <tr><td>${M(fnm)}</td>${(useL?ly:[null,null,null]).map((v,i)=>c(v,i,-1)).join('')}<td>${M('?')}</td>${(useR?ry:[null,null,null]).map((v,i)=>c(v,i,1)).join('')}</tr></table></div>
-   <div class="read2"><span style="border-color:${LC}">${M('\\color{#12a37f}{\\text{من اليسار}\\ (x\\to'+q.a+'^{-})}')}</span><span style="border-color:${RC}">${M('\\color{#ff6a13}{\\text{من اليمين}\\ (x\\to'+q.a+'^{+})}')}</span></div>`;
+   <div class="read2"><span style="border-color:${LC}"><b style="color:${LC}">من اليسار</b> ${M('\\color{#12a37f}{('+(p.xn||'x')+'\\to'+q.a+'^{-})}')}</span><span style="border-color:${RC}"><b style="color:${RC}">من اليمين</b> ${M('\\color{#ff6a13}{('+(p.xn||'x')+'\\to'+q.a+'^{+})}')}</span></div>`;
   /* النتيجة */
   const done=LS.d<=0.0005;let r='';const lim=(sd)=>`\\displaystyle\\lim_{${p.xn||'x'}\\to${q.a}${sd}}${fnm}`;
   if(!done)r=`<div class="st"><div class="bd"><div class="tx">حرّك السلايدر أو اضغط «اقترب من العدد»، وراقب قيم ${M('y')} للنقطتين كلما اقتربتا من ${M((p.xn||'x')+'='+q.a)}.</div></div></div>`;
@@ -900,7 +909,7 @@ function tdraw(){const P=TS.P,q=tq(),u=TS.u,f=P.cv[0].f;let S={lines:[],pts:[]},
 /* ===== تصوير المواقف الحياتية (مشاهد متحركة) ===== */
 const SW=640,SH=270;
 const sk=(c1='#dff1ff')=>`<rect width="${SW}" height="${SH}" fill="${c1}"/>`;
-const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-family="Cairo,sans-serif" font-size="${o.s||15}" font-weight="${o.w||800}" fill="${o.c||NAVY}" text-anchor="${o.a||'middle'}" direction="rtl" ${o.st?`stroke="#fff" stroke-width="4" paint-order="stroke"`:''}>${t}</text>`;
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-family="Cairo,sans-serif" font-size="${o.s||15}" font-weight="${o.w||800}" fill="${o.c||NAVY}" text-anchor="${o.a||'middle'}" direction="rtl" ${o.st?`stroke="#fff" stroke-width="4" paint-order="stroke"`:''}>${String(t).replace(/(^|[^\w)])-(?=\d)/g,'$1\u200e-')}</text>`;
 const rnd=i=>{const v=Math.sin(i*12.9898+78.233)*43758.5453;return v-Math.floor(v);};
 const nm=(v,d=1)=>{if(!isFinite(v))return'—';return String(+v.toFixed(d));};
 const sun=(x,y,r=22)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc83d"/>${[...Array(8)].map((_,i)=>{const a=i*PI/4;return `<line x1="${x+Math.cos(a)*(r+5)}" y1="${y+Math.sin(a)*(r+5)}" x2="${x+Math.cos(a)*(r+13)}" y2="${y+Math.sin(a)*(r+13)}" stroke="#ffc83d" stroke-width="3"/>`}).join('')}</g>`;
@@ -1055,7 +1064,7 @@ function motScene(P,t){const s=P.s(t),v=P.v(t);const[lo0,hi0]=rng(P.s,P.T),pad=(
     :kind==='cat'?`<rect width="${SW}" height="${SH}" fill="#fff4d6"/><rect y="170" width="${SW}" height="70" fill="#e3c27a"/>`+tree(560,165,1.1)+tree(90,160,.8)+sun(580,40)
     :`<rect width="${SW}" height="${SH}" fill="#f4efe7"/><rect y="200" width="${SW}" height="8" fill="${NAVY}"/>`;
   g+=`<line x1="40" y1="250" x2="600" y2="250" stroke="${NAVY}" stroke-width="2" marker-start="url(#sa2)" marker-end="url(#sa2)"/>`;
-  for(let q=Math.ceil(lo);q<=hi;q+=Math.max(1,Math.round((hi-lo)/10))){g+=`<line x1="${X(q)}" y1="245" x2="${X(q)}" y2="255" stroke="${NAVY}"/>`+tx(X(q),268,String(q),{s:11,w:700});}
+  const qr=(hi-lo)/8,qs=[1,2,5,10,20,50,100,200,500].find(v=>v>=qr)||1000;for(let q=Math.ceil(lo/qs)*qs;q<=hi;q+=qs){g+=`<line x1="${X(q)}" y1="245" x2="${X(q)}" y2="255" stroke="${NAVY}"/>`+tx(X(q),268,String(q),{s:11,w:700});}
   const f=dir<0?-1:1;let body='';
   if(kind==='car')body=car(0,0,1.3,OR);
   else if(kind==='cat')body=`<g><ellipse cx="0" cy="-22" rx="34" ry="14" fill="${who.includes('فهد')?'#f2b33d':'#c98b4a'}"/>${who.includes('فهد')?[...Array(6)].map((_,i)=>`<circle cx="${-24+i*9}" cy="${-24+(i%2)*6}" r="2.6" fill="${NAVY}"/>`).join(''):''}<circle cx="34" cy="-32" r="13" fill="${who.includes('فهد')?'#f2b33d':'#a96f35'}"/>${who.includes('أسد')?`<circle cx="34" cy="-32" r="17" fill="none" stroke="#7a4a1d" stroke-width="7"/>`:''}<circle cx="39" cy="-35" r="2" fill="${NAVY}"/><rect x="-26" y="-12" width="6" height="16" fill="${NAVY}"/><rect x="18" y="-12" width="6" height="16" fill="${NAVY}"/><path d="M-34,-24 q-16,-4 -20,-18" stroke="${NAVY}" stroke-width="3" fill="none"/></g>`;

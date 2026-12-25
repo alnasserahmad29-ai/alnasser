@@ -563,6 +563,10 @@ function L3T1(){
 
 /* ========== التشغيل ========== */
 const $=id=>document.getElementById(id);
+/* علامة < داخل الرياضيات لا تُقرأ وسم HTML */
+const ltx=s=>s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g,m=>m.replace(/</g,'&lt;'));
+const ltAll=o=>{for(const k in o){const v=o[k];if(k==='L')continue;if(typeof v==='string')o[k]=k==='f'||k==='html'&&!v.includes('\\(')?v:ltx(v);else if(v&&typeof v==='object')ltAll(v);}};
+ltAll(LESSONS);
 const ALL={};LESSONS.forEach(L=>L.tr.forEach((t,i)=>{t.L=L;ALL[t.id]=t;}));
 const MATH={delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false};
 let cur=null,item=0,idx=-1,playing=true,timer=null,speed=1,prevKeys=new Set(),lastFig=null,raf=0,doneItems={};
@@ -581,7 +585,7 @@ function drawFig(f,animate){
 }
 function stepDur(s){const len=(s.x||'').replace(/<[^>]+>/g,'').length+(s.d||'').length*.6;let d=1800+len*38;if(s.f&&s.f.k==='ang'&&s.f.rays&&s.f.rays.length)d+=1200;if(s.f&&s.f.curve)d+=1500;return Math.min(7500,d)/speed;}
 function renderStepEl(s,i){const el=document.createElement('div');el.className='st'+(s.done?' dn':'');el.dataset.i=i;
-  el.innerHTML=`<span class="num" style="margin-top:5px">${s.done?'✓':i+1}</span><div class="bd">${s.x?`<div class="tx">${s.x}</div>`:''}${s.d?`<div class="dm">\\[${s.d}\\]</div>`:''}</div>`;
+  el.innerHTML=`<span class="num" style="margin-top:5px">${s.done?'✓':i+1}</span><div class="bd">${s.x?`<div class="tx">${s.x}</div>`:''}${s.d?`<div class="dm">\\[${s.d.replace(/</g,'&lt;')}\\]</div>`:''}</div>`;
   renderMathInElement(el,MATH);el.onclick=()=>{go(i,false);};return el;}
 function go(i,animate=true){
   const it=cur.items[item],S=it.steps;i=Math.max(0,Math.min(S.length-1,i));

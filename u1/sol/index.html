@@ -180,6 +180,10 @@ const FIGS={"F0":"<div class=\"dt\"><table class=\"gt\"><tr class=\"ar\"><th></t
 /* ========== التشغيل ========== */
 const $=id=>document.getElementById(id);
 const ORD=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس'];const trN=id=>id.split('T').pop();
+/* علامة < داخل الرياضيات لا تُقرأ وسم HTML */
+const ltx=s=>s.replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g,m=>m.replace(/</g,'&lt;'));
+const ltAll=o=>{for(const k in o){const v=o[k];if(k==='L')continue;if(typeof v==='string')o[k]=k==='f'||k==='html'&&!v.includes('\\(')?v:ltx(v);else if(v&&typeof v==='object')ltAll(v);}};
+ltAll(LESSONS);
 const ALL={};LESSONS.forEach(L=>L.tr.forEach((t,i)=>{t.L=L;ALL[t.id]=t;}));
 const MATH={delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false};
 let cur=null,item=0,idx=-1,playing=true,timer=null,speed=1,prevKeys=new Set(),lastFig=null,raf=0,doneItems={};
@@ -199,7 +203,7 @@ function tabHTML(raw,fn){const [a,lx,ly,rx,ry,laL,laR]=raw.split('|');const L=lx
   return `<div class="ltab"><table><tr class="gh"><td></td><td colspan="4" class="l">${laL} \\(x\\to${a}^{-}\\)</td></tr><tr><th>\\(x\\)</th>${L.map((x,i)=>td(x,'l',i)).join('')}<td class="mid">\\(${a}\\)</td></tr><tr><th>\\(${fn}(x)\\)</th>${LY.map((y,i)=>td(y,'l',i)).join('')}<td class="mid">\\(?\\)</td></tr></table></div>
   <div class="ltab"><table><tr class="gh"><td></td><td colspan="4" class="r">${laR} \\(x\\to${a}^{+}\\)</td></tr><tr><th>\\(x\\)</th><td class="mid">\\(${a}\\)</td>${R.map((x,i)=>td(x,'r',3+2-i)).join('')}</tr><tr><th>\\(${fn}(x)\\)</th><td class="mid">\\(?\\)</td>${RY.map((y,i)=>td(y,'r',3+2-i)).join('')}</tr></table></div>`;}
 function renderStepEl(s,i){const el=document.createElement('div');el.className='st'+(s.done?' dn':'');el.dataset.i=i;
-  el.innerHTML=`<span class="num" style="margin-top:5px">${s.done?'✓':i+1}</span><div class="bd">${s.x?`<div class="tx">${s.x}</div>`:''}${(s.d||[]).map(t=>`<div class="dm">\\[${t}\\]</div>`).join('')}${s.tab?tabHTML(s.tab,s.fn):''}${s.f?`<div class="sfig"><div class="fwrap nw">${FIGS[s.f]}</div></div>`:''}</div>`;
+  el.innerHTML=`<span class="num" style="margin-top:5px">${s.done?'✓':i+1}</span><div class="bd">${s.x?`<div class="tx">${s.x}</div>`:''}${(s.d||[]).map(t=>`<div class="dm">\\[${t.replace(/</g,'&lt;')}\\]</div>`).join('')}${s.tab?tabHTML(s.tab,s.fn):''}${s.f?`<div class="sfig"><div class="fwrap nw">${FIGS[s.f]}</div></div>`:''}</div>`;
   renderMathInElement(el,MATH);el.onclick=()=>{go(i,false);};return el;}
 function fitTab(el){el.querySelectorAll('.ltab').forEach(w=>{const t=w.querySelector('table');let f=13.5;while(t.scrollWidth>w.clientWidth-8&&f>10.5){f-=.5;t.querySelectorAll('td,th').forEach(c=>{c.style.fontSize=f+'px';c.style.paddingLeft=c.style.paddingRight=Math.max(2,f*.3)+'px';});}});}
 function fitDm(el){el.querySelectorAll('.dm').forEach(d=>{let f=1;while(d.scrollWidth>d.clientWidth+1&&f>0.62){f-=0.06;d.style.fontSize=f+'em';}});}
