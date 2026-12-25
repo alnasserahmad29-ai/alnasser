@@ -125,7 +125,7 @@ img,svg{max-width:100%}
 }
 
 @media(max-width:600px){
- .st .tx .katex,.qhead .katex,.qt .katex{white-space:normal}
+ .qhead .katex,.qt .katex{white-space:normal}
  .st .tx{overflow-wrap:anywhere}
 }
 /* end-mobile */
@@ -361,8 +361,10 @@ function cot(title,gdeg,glab,form,pos,neg){
   const S=[];
   S.push(st(T`نرسم الزاوية المعطاة \(${title}\) في الوضع القياسي:`,'',{k:'ang',rays:[{k:'g',th:gdeg,lab:glab,sc:OR}]}));
   S.push(st(T`الزوايا المشتركة في ضلع الانتهاء: نجمع أو نطرح إحدى مضاعفات ${form.unit}`,form.gen));
-  S.push(st(T`عندما \(n=${pos.n}\)`,pos.tex,{k:'ang',rays:[{k:'g',th:gdeg,lab:glab,sc:OR},{k:'p',th:pos.deg,lab:pos.lab,col:BL,sc:GN,ly:-18}]}));
-  S.push(st(T`عندما \(n=${neg.n}\)`,neg.tex,{k:'ang',rays:[{k:'g',th:gdeg,lab:glab,sc:OR},{k:'p',th:pos.deg,lab:pos.lab,col:BL,sc:GN,ly:-18},{k:'n',th:neg.deg,lab:neg.lab,sc:PU}]}));
+  S.push(st(T`عندما \(n=${pos.n}\)`,[].concat(pos.tex)[0],{k:'ang',rays:[{k:'g',th:gdeg,lab:glab,sc:OR},{k:'p',th:pos.deg,lab:pos.lab,col:BL,sc:GN,ly:-18}]}));
+  [].concat(pos.tex).slice(1).forEach(t=>S.push(st('',t)));
+  S.push(st(T`عندما \(n=${neg.n}\)`,[].concat(neg.tex)[0],{k:'ang',rays:[{k:'g',th:gdeg,lab:glab,sc:OR},{k:'p',th:pos.deg,lab:pos.lab,col:BL,sc:GN,ly:-18},{k:'n',th:neg.deg,lab:neg.lab,sc:PU}]}));
+  [].concat(neg.tex).slice(1).forEach(t=>S.push(st('',t)));
   S.push(st(T`الزاوية الموجبة \(${pos.ans}\) والزاوية السالبة \(${neg.ans}\)، والثلاث زوايا لها ضلع الانتهاء نفسه.`,'',undefined,{done:1}));
   return {t:T`\(${title}\)`,steps:S};
 }
@@ -383,6 +385,7 @@ function sector(fig,given,conv,sTex,ATex){
 /* جداول الاقترانات الستة (مثلث) */
 const AF=(n,d)=>`<span class="af"><span>${n}</span><span>${d}</span></span>`;
 const FN={sin:['المقابل','الوتر',['opp','hyp']],cos:['المجاور','الوتر',['adj','hyp']],tan:['المقابل','المجاور',['opp','adj']],csc:['الوتر','المقابل',['hyp','opp']],sec:['الوتر','المجاور',['hyp','adj']],cot:['المجاور','المقابل',['adj','opp']]};
+const DN=a=>(a[a.length-1].done=1,a);
 function six(fig,vals,order){return (order||['sin','cos','tan','csc','sec','cot']).map(k=>st(`<span class="r6" dir="ltr">\\(\\${k}\\theta=\\)${AF(FN[k][0],FN[k][1])}\\(=${vals[k]}\\)</span>`,'',Object.assign({},fig,{hl:FN[k][2],names:1})));}
 
 /* درس 3 - تدريب 1: طريقة المطابقة (خط الوسط، السعة، طول الدورة ثم نقطة اختبار) */
@@ -400,7 +403,7 @@ const LESSONS=[
   {id:'L1T1',q:'ارسم في الوضع القياسي الزاوية التي علم قياسها في كل مما يلي:',items:[drawDeg(120),drawDeg(-900),drawDeg(540),drawDeg(1260),drawDeg(-110),drawDeg(75)]},
   {id:'L1T2',q:'حول قياس الزاوية المكتوب بالدرجات إلى الراديان، وقياس الزاوية المكتوب بالراديان إلى الدرجات في كل مما يأتي:',items:[
     conv(T`\(\dfrac{5\pi}{12}\)`,R2D,[T`\frac{5\pi}{12}=\frac{5\pi}{12}\,\text{rad}\times\left(\frac{180^\circ}{\pi\,\text{rad}}\right)`,T`=\frac{5\times180^\circ}{12}=5\times15^\circ=75^\circ`],75,'\\frac{5\\pi}{12}=75^\\circ'),
-    conv(T`\(-2\)`,R2D,[T`-2=-2\,\text{rad}\times\left(\frac{180^\circ}{\pi\,\text{rad}}\right)`,T`=\frac{-360^\circ}{\pi}=-\frac{360^\circ}{\pi}`,[T`وتقريبًا (للرسم فقط):`,T`-\frac{360^\circ}{\pi}\approx-114.6^\circ`]],-114.6,'-2\\approx-114.6^\\circ'),
+    conv(T`\(-2\)`,R2D,[T`-2=-2\,\text{rad}\times\left(\frac{180^\circ}{\pi\,\text{rad}}\right)`,T`=\frac{-360^\circ}{\pi}=-\frac{360^\circ}{\pi}`,[T`وتقريبًا:`,T`-\frac{360^\circ}{\pi}\approx-114.6^\circ`]],-114.6,'-2\\approx-114.6^\\circ'),
     conv(T`\(-\dfrac{3\pi}{4}\)`,R2D,[T`-\frac{3\pi}{4}=-\frac{3\pi}{4}\,\text{rad}\times\left(\frac{180^\circ}{\pi\,\text{rad}}\right)`,T`=\frac{-3\times180^\circ}{4}=-3\times45^\circ=-135^\circ`],-135,'-\\frac{3\\pi}{4}=-135^\\circ'),
     conv(T`\(150^\circ\)`,D2R,[T`150^\circ=150^\circ\times\left(\frac{\pi\,\text{rad}}{180^\circ}\right)`,T`=\frac{150\pi}{180}\,\text{rad}=\frac{5\pi}{6}\,\text{rad}`],150,'150^\\circ=\\frac{5\\pi}{6}'),
     conv(T`\(210^\circ\)`,D2R,[T`210^\circ=210^\circ\times\left(\frac{\pi\,\text{rad}}{180^\circ}\right)`,T`=\frac{210\pi}{180}\,\text{rad}=\frac{7\pi}{6}\,\text{rad}`],210,'210^\\circ=\\frac{7\\pi}{6}'),
@@ -408,9 +411,9 @@ const LESSONS=[
   {id:'L1T3',q:'جد زاويتين إحداهما قياسها موجب والأخرى قياسها سالب، وكلتاهما مشتركة في ضلع الانتهاء مع كل زاوية معطاة مما يأتي، ثم ارسمهما:',items:[
     cot(T`-320^\circ`,-320,'-320^\\circ',{unit:FD.unit,gen:T`\theta+360^\circ n\;\Rightarrow\;-320^\circ+360^\circ n`},{n:1,tex:T`-320^\circ+360^\circ(1)=40^\circ`,deg:40,lab:'40^\\circ',ans:'40^\\circ'},{n:-1,tex:T`-320^\circ+360^\circ(-1)=-680^\circ`,deg:-680,lab:'-680^\\circ',ans:'-680^\\circ'}),
     cot(T`\dfrac{5\pi}{4}`,225,'\\frac{5\\pi}{4}',{unit:FR.unit,gen:T`\theta+2\pi n\;\Rightarrow\;\frac{5\pi}{4}+2\pi n`},{n:1,tex:T`\frac{5\pi}{4}+2(1)\pi=\frac{5\pi}{4}+\frac{8\pi}{4}=\frac{13\pi}{4}`,deg:585,lab:'\\frac{13\\pi}{4}',ans:T`\frac{13\pi}{4}`},{n:-1,tex:T`\frac{5\pi}{4}+2(-1)\pi=\frac{5\pi}{4}-\frac{8\pi}{4}=-\frac{3\pi}{4}`,deg:-135,lab:'-\\frac{3\\pi}{4}',ans:T`-\frac{3\pi}{4}`}),
-    cot(T`1920^\circ`,1920,'1920^\\circ',{unit:FD.unit,gen:T`\theta+360^\circ n\;\Rightarrow\;1920^\circ+360^\circ n`},{n:-5,tex:T`1920^\circ+360^\circ(-5)=1920^\circ-1800^\circ=120^\circ`,deg:120,lab:'120^\\circ',ans:'120^\\circ'},{n:-6,tex:T`1920^\circ+360^\circ(-6)=1920^\circ-2160^\circ=-240^\circ`,deg:-240,lab:'-240^\\circ',ans:'-240^\\circ'}),
+    cot(T`1920^\circ`,1920,'1920^\\circ',{unit:FD.unit,gen:T`\theta+360^\circ n\;\Rightarrow\;1920^\circ+360^\circ n`},{n:-5,tex:[T`1920^\circ+360^\circ(-5)`,T`=1920^\circ-1800^\circ=120^\circ`],deg:120,lab:'120^\\circ',ans:'120^\\circ'},{n:-6,tex:[T`1920^\circ+360^\circ(-6)`,T`=1920^\circ-2160^\circ=-240^\circ`],deg:-240,lab:'-240^\\circ',ans:'-240^\\circ'}),
     cot(T`20^\circ`,20,'20^\\circ',{unit:FD.unit,gen:T`\theta+360^\circ n\;\Rightarrow\;20^\circ+360^\circ n`},{n:1,tex:T`20^\circ+360^\circ(1)=380^\circ`,deg:380,lab:'380^\\circ',ans:'380^\\circ'},{n:-1,tex:T`20^\circ+360^\circ(-1)=-340^\circ`,deg:-340,lab:'-340^\\circ',ans:'-340^\\circ'}),
-    cot(T`-\dfrac{3\pi}{2}`,-270,'-\\frac{3\\pi}{2}',{unit:FR.unit,gen:T`\theta+2\pi n\;\Rightarrow\;-\frac{3\pi}{2}+2\pi n`},{n:1,tex:T`-\frac{3\pi}{2}+2(1)\pi=-\frac{3\pi}{2}+\frac{4\pi}{2}=\frac{\pi}{2}`,deg:90,lab:'\\frac{\\pi}{2}',ans:T`\frac{\pi}{2}`},{n:-1,tex:T`-\frac{3\pi}{2}+2(-1)\pi=-\frac{3\pi}{2}-\frac{4\pi}{2}=-\frac{7\pi}{2}`,deg:-630,lab:'-\\frac{7\\pi}{2}',ans:T`-\frac{7\pi}{2}`})]},
+    cot(T`-\dfrac{3\pi}{2}`,-270,'-\\frac{3\\pi}{2}',{unit:FR.unit,gen:T`\theta+2\pi n\;\Rightarrow\;-\frac{3\pi}{2}+2\pi n`},{n:1,tex:[T`-\frac{3\pi}{2}+2(1)\pi`,T`=-\frac{3\pi}{2}+\frac{4\pi}{2}=\frac{\pi}{2}`],deg:90,lab:'\\frac{\\pi}{2}',ans:T`\frac{\pi}{2}`},{n:-1,tex:[T`-\frac{3\pi}{2}+2(-1)\pi`,T`=-\frac{3\pi}{2}-\frac{4\pi}{2}=-\frac{7\pi}{2}`],deg:-630,lab:'-\\frac{7\\pi}{2}',ans:T`-\frac{7\pi}{2}`})]},
   {id:'L1T4',q:'جد طول القوس ومساحة القطاع في كل مما يأتي، وقرب إجابتك إلى أقرب جزء من عشرة (إن لزم):',items:[
     {t:'الشكل 1',steps:sector({deg:70,thl:'70^\\circ',rl:'12\\,\\text{yd}'},T`\theta=70^\circ\,,\quad r=12\,\text{yd}`,T`70^\circ=70^\circ\left(\frac{\pi\,\text{rad}}{180^\circ}\right)=\frac{7\pi}{18}`,
       [T`s=r\theta=12\left(\frac{7\pi}{18}\right)=\frac{14\pi}{3}`,T`\approx14.7\,\text{yd}`],[T`A=\frac{1}{2}r^2\theta=\frac{1}{2}(12)^2\left(\frac{7\pi}{18}\right)`,T`=72\times\frac{7\pi}{18}=28\pi\approx88.0\,\text{yd}^2`])},
@@ -427,36 +430,43 @@ const LESSONS=[
       st('نعوض في قانون السرعة الخطية:',T`v=\frac{s}{t}=\frac{r\theta}{t}=\frac{(3.75)(4800\pi)}{60}`),
       st('',T`v=300\pi\,\text{in/s}\approx942.5\,\text{in/s}`,undefined,{done:1})]},
     {t:'السرعة الزاوية',steps:[
-      st(T`المطلوب: السرعة الزاوية للشفرة <b>بالراديان لكل ثانية</b>.`,T`t=60\,\text{s}\,,\quad\theta=2400\times2\pi=4800\pi\,\text{rad}`,{k:'blade',r:1,spin:1,lab:'2400\\ \\text{rev}\\,/\\,60\\,\\text{s}'}),
+      st(T`المطلوب: السرعة الزاوية للشفرة <b>بالراديان لكل ثانية</b>.`,T`t=60\,\text{s}`,{k:'blade',r:1,spin:1,lab:'2400\\ \\text{rev}\\,/\\,60\\,\\text{s}'}),
+      st('',T`\theta=2400\times2\pi=4800\pi\,\text{rad}`),
       st('نعوض في قانون السرعة الزاوية:',T`\omega=\frac{\theta}{t}=\frac{4800\pi}{60}`),
       st('',T`\omega=80\pi\,\text{rad/s}\approx251.3\,\text{rad/s}`),
       st(T`للتحقق: \(v=r\omega\)`,T`v=3.75\times80\pi=300\pi\,\text{in/s}\;\checkmark`,undefined,{done:1})]}]}]},
 
  {n:2,name:'الاقترانات المثلثية',tr:[
   {id:'L2T1',q:T`جد قيم الاقترانات المثلثية الستة للزاوية \(\theta\) في المثلثات التالية:`,items:[
-    {t:'المثلث 1',steps:(()=>{const F={k:'rt',v:8,h:15,rc:'br',th:'H',lv:'8',lh:'15',lc:'17'};return [
+    {t:'المثلث 1',steps:(()=>{const F={k:'rt',v:8,h:15,rc:'br',th:'H',lv:'8',lh:'15',lc:'17'};return DN([
       st(T`نحدد أضلاع المثلث بالنسبة للزاوية \(\theta\): المقابل \(8\)، المجاور \(15\)، الوتر \(17\).`,'',Object.assign({},F,{names:1,hl:['opp','adj','hyp']})),
-      st(T`نتحقق بنظرية فيثاغورس بتعويض \((a=15\,,\ b=8)\):`,T`c^2=a^2+b^2=15^2+8^2=225+64=289\;\Rightarrow\;c=17\;\checkmark`),
-      ...six(F,{sin:T`\dfrac{8}{17}`,cos:T`\dfrac{15}{17}`,tan:T`\dfrac{8}{15}`,csc:T`\dfrac{17}{8}`,sec:T`\dfrac{17}{15}`,cot:T`\dfrac{15}{8}`})];})()},
-    {t:'المثلث 2',steps:(()=>{const F={k:'rt',v:9,h:12,rc:'bl',th:'V',lv:'9',lh:'12',lc:'c'},F2=Object.assign({},F,{lc:'15'});return [
+      st(T`نتحقق بنظرية فيثاغورس بتعويض \((a=15\,,\ b=8)\):`,T`c^2=a^2+b^2=15^2+8^2`),
+      st('',T`=225+64=289\;\Rightarrow\;c=17\;\checkmark`),
+      ...six(F,{sin:T`\dfrac{8}{17}`,cos:T`\dfrac{15}{17}`,tan:T`\dfrac{8}{15}`,csc:T`\dfrac{17}{8}`,sec:T`\dfrac{17}{15}`,cot:T`\dfrac{15}{8}`})]);})()},
+    {t:'المثلث 2',steps:(()=>{const F={k:'rt',v:9,h:12,rc:'bl',th:'V',lv:'9',lh:'12',lc:'c'},F2=Object.assign({},F,{lc:'15'});return DN([
       st(T`نحدد أضلاع المثلث بالنسبة للزاوية \(\theta\): المقابل \(12\)، المجاور \(9\)، والوتر مجهول.`,'',Object.assign({},F,{names:1,hl:['opp','adj']})),
-      st(T`نظرية فيثاغورس بتعويض \((a=9\,,\ b=12)\):`,T`c^2=a^2+b^2=9^2+12^2=81+144=225`,Object.assign({},F,{names:1,hl:['hyp']})),
+      st(T`نظرية فيثاغورس بتعويض \((a=9\,,\ b=12)\):`,T`c^2=a^2+b^2=9^2+12^2`,Object.assign({},F,{names:1,hl:['hyp']})),
+      st('',T`=81+144=225`),
       st('',T`c=\pm\sqrt{225}`),
       st(T`الطول لا يمكن أن يكون سالبا \(\Rightarrow c=15\)`,'',Object.assign({},F2,{names:1,hl:['hyp']})),
-      ...six(F2,{sin:T`\dfrac{12}{15}=\dfrac{4}{5}`,cos:T`\dfrac{9}{15}=\dfrac{3}{5}`,tan:T`\dfrac{12}{9}=\dfrac{4}{3}`,csc:T`\dfrac{15}{12}=\dfrac{5}{4}`,sec:T`\dfrac{15}{9}=\dfrac{5}{3}`,cot:T`\dfrac{9}{12}=\dfrac{3}{4}`})];})()},
-    {t:'المثلث 3',steps:(()=>{const F={k:'rt',v:4,h:4.472,rc:'br',th:'H',lv:'4',lh:'a',lc:'6'},F2=Object.assign({},F,{lh:'2\\sqrt{5}'});return [
+      ...six(F2,{sin:T`\dfrac{12}{15}=\dfrac{4}{5}`,cos:T`\dfrac{9}{15}=\dfrac{3}{5}`,tan:T`\dfrac{12}{9}=\dfrac{4}{3}`,csc:T`\dfrac{15}{12}=\dfrac{5}{4}`,sec:T`\dfrac{15}{9}=\dfrac{5}{3}`,cot:T`\dfrac{9}{12}=\dfrac{3}{4}`})]);})()},
+    {t:'المثلث 3',steps:(()=>{const F={k:'rt',v:4,h:4.472,rc:'br',th:'H',lv:'4',lh:'a',lc:'6'},F2=Object.assign({},F,{lh:'2\\sqrt{5}'});return DN([
       st(T`نحدد أضلاع المثلث بالنسبة للزاوية \(\theta\): المقابل \(4\)، الوتر \(6\)، والمجاور مجهول.`,'',Object.assign({},F,{names:1,hl:['opp','hyp']})),
       st(T`نظرية فيثاغورس بتعويض \((c=6\,,\ b=4)\):`,T`6^2=a^2+4^2\;\Rightarrow\;36=a^2+16`,Object.assign({},F,{names:1,hl:['adj']})),
       st('',T`a^2=20\;\Rightarrow\;a=\pm\sqrt{20}=\pm2\sqrt{5}`),
       st(T`الطول لا يمكن أن يكون سالبا \(\Rightarrow a=2\sqrt{5}\)`,'',Object.assign({},F2,{names:1,hl:['adj']})),
-      ...six(F2,{sin:T`\dfrac{4}{6}=\dfrac{2}{3}`,cos:T`\dfrac{2\sqrt{5}}{6}=\dfrac{\sqrt{5}}{3}`,tan:T`\dfrac{4}{2\sqrt{5}}=\dfrac{2}{\sqrt{5}}`,csc:T`\dfrac{6}{4}=\dfrac{3}{2}`,sec:T`\dfrac{6}{2\sqrt{5}}=\dfrac{3}{\sqrt{5}}`,cot:T`\dfrac{2\sqrt{5}}{4}=\dfrac{\sqrt{5}}{2}`})];})()}]},
+      ...six(F2,{sin:T`\dfrac{4}{6}=\dfrac{2}{3}`,cos:T`\dfrac{2\sqrt{5}}{6}=\dfrac{\sqrt{5}}{3}`,tan:T`\dfrac{4}{2\sqrt{5}}=\dfrac{2}{\sqrt{5}}`},['sin','cos','tan']),
+      st(T`ننطق المقام:`,T`\tan\theta=\frac{2}{\sqrt{5}}\times\frac{\sqrt{5}}{\sqrt{5}}=\frac{2\sqrt{5}}{5}`),
+      ...six(F2,{csc:T`\dfrac{6}{4}=\dfrac{3}{2}`,sec:T`\dfrac{6}{2\sqrt{5}}=\dfrac{3}{\sqrt{5}}`},['csc','sec']),
+      st(T`ننطق المقام:`,T`\sec\theta=\frac{3}{\sqrt{5}}\times\frac{\sqrt{5}}{\sqrt{5}}=\frac{3\sqrt{5}}{5}`),
+      ...six(F2,{cot:T`\dfrac{2\sqrt{5}}{4}=\dfrac{\sqrt{5}}{2}`},['cot'])]);})()}]},
   {id:'L2T2',q:T`تقع النقطة المعطاة في كل مما يأتي على ضلع انتهاء الزاوية \(\theta\) المرسومة في الوضع القياسي، جد قيم الاقترانات المثلثية الستة للزاوية \(\theta\):`,items:[
     ptItem(-8,15,'(-8\\,,15)',[T`r=\sqrt{x^2+y^2}=\sqrt{(-8)^2+15^2}`,T`=\sqrt{64+225}=\sqrt{289}=17`],'17','r=17',
       [T`\sin\theta=\frac{y}{r}=\frac{15}{17}`,T`\cos\theta=\frac{x}{r}=-\frac{8}{17}`,T`\tan\theta=\frac{y}{x}=\frac{15}{-8}=-\frac{15}{8}`,T`\csc\theta=\frac{r}{y}=\frac{17}{15}`,T`\sec\theta=\frac{r}{x}=\frac{17}{-8}=-\frac{17}{8}`,T`\cot\theta=\frac{x}{y}=-\frac{8}{15}`]),
     ptItem(1,3,'(1\\,,3)',[T`r=\sqrt{x^2+y^2}=\sqrt{1^2+3^2}`,T`=\sqrt{1+9}=\sqrt{10}`],T`\sqrt{10}`,'r=\\sqrt{10}',
-      [T`\sin\theta=\frac{y}{r}=\frac{3}{\sqrt{10}}`,T`\cos\theta=\frac{x}{r}=\frac{1}{\sqrt{10}}`,T`\tan\theta=\frac{y}{x}=\frac{3}{1}=3`,T`\csc\theta=\frac{r}{y}=\frac{\sqrt{10}}{3}`,T`\sec\theta=\frac{r}{x}=\frac{\sqrt{10}}{1}=\sqrt{10}`,T`\cot\theta=\frac{x}{y}=\frac{1}{3}`]),
+      [T`\sin\theta=\frac{y}{r}=\frac{3}{\sqrt{10}}`,[T`ننطق المقام:`,T`\sin\theta=\frac{3}{\sqrt{10}}\times\frac{\sqrt{10}}{\sqrt{10}}=\frac{3\sqrt{10}}{10}`],T`\cos\theta=\frac{x}{r}=\frac{1}{\sqrt{10}}`,[T`ننطق المقام:`,T`\cos\theta=\frac{1}{\sqrt{10}}\times\frac{\sqrt{10}}{\sqrt{10}}=\frac{\sqrt{10}}{10}`],T`\tan\theta=\frac{y}{x}=\frac{3}{1}=3`,T`\csc\theta=\frac{r}{y}=\frac{\sqrt{10}}{3}`,T`\sec\theta=\frac{r}{x}=\frac{\sqrt{10}}{1}=\sqrt{10}`,T`\cot\theta=\frac{x}{y}=\frac{1}{3}`]),
     ptItem(-3,-5,'(-3\\,,-5)',[T`r=\sqrt{x^2+y^2}=\sqrt{(-3)^2+(-5)^2}`,T`=\sqrt{9+25}=\sqrt{34}`],T`\sqrt{34}`,'r=\\sqrt{34}',
-      [T`\sin\theta=\frac{y}{r}=-\frac{5}{\sqrt{34}}`,T`\cos\theta=\frac{x}{r}=-\frac{3}{\sqrt{34}}`,T`\tan\theta=\frac{y}{x}=\frac{-5}{-3}=\frac{5}{3}`,T`\csc\theta=\frac{r}{y}=-\frac{\sqrt{34}}{5}`,T`\sec\theta=\frac{r}{x}=-\frac{\sqrt{34}}{3}`,T`\cot\theta=\frac{x}{y}=\frac{-3}{-5}=\frac{3}{5}`]),
+      [T`\sin\theta=\frac{y}{r}=-\frac{5}{\sqrt{34}}`,[T`ننطق المقام:`,T`\sin\theta=-\frac{5}{\sqrt{34}}\times\frac{\sqrt{34}}{\sqrt{34}}=-\frac{5\sqrt{34}}{34}`],T`\cos\theta=\frac{x}{r}=-\frac{3}{\sqrt{34}}`,[T`ننطق المقام:`,T`\cos\theta=-\frac{3}{\sqrt{34}}\times\frac{\sqrt{34}}{\sqrt{34}}=-\frac{3\sqrt{34}}{34}`],T`\tan\theta=\frac{y}{x}=\frac{-5}{-3}=\frac{5}{3}`,T`\csc\theta=\frac{r}{y}=-\frac{\sqrt{34}}{5}`,T`\sec\theta=\frac{r}{x}=-\frac{\sqrt{34}}{3}`,T`\cot\theta=\frac{x}{y}=\frac{-3}{-5}=\frac{3}{5}`]),
     ptItem(-12,-9,'(-12\\,,-9)',[T`r=\sqrt{x^2+y^2}=\sqrt{(-12)^2+(-9)^2}`,T`=\sqrt{144+81}=\sqrt{225}=15`],'15','r=15',
       [T`\sin\theta=\frac{y}{r}=-\frac{9}{15}=-\frac{3}{5}`,T`\cos\theta=\frac{x}{r}=-\frac{12}{15}=-\frac{4}{5}`,T`\tan\theta=\frac{y}{x}=\frac{-9}{-12}=\frac{3}{4}`,T`\csc\theta=\frac{r}{y}=-\frac{15}{9}=-\frac{5}{3}`,T`\sec\theta=\frac{r}{x}=-\frac{15}{12}=-\frac{5}{4}`,T`\cot\theta=\frac{x}{y}=\frac{-12}{-9}=\frac{4}{3}`],'من الشكل: ')]},
   {id:'L2T3',q:'جد قيمة كل مما يلي:',items:[
@@ -464,7 +474,7 @@ const LESSONS=[
     refItem(T`\csc\dfrac{17\pi}{6}`,510,[[T`\(\dfrac{17\pi}{6}>2\pi\)`,T`\frac{17\pi}{6}-2\pi=\frac{17\pi}{6}-\frac{12\pi}{6}=\frac{5\pi}{6}`]],150,'\\frac{5\\pi}{6}',T`\(\theta=\dfrac{5\pi}{6}\) زاوية في الربع الثاني، و \(\csc\) موجب فيه (لأن \(\sin\) موجب)`,T`\theta'=\pi-\theta=\pi-\frac{5\pi}{6}=\frac{\pi}{6}`,'\\theta\'=\\frac{\\pi}{6}',[T`\Rightarrow\csc\frac{17\pi}{6}=\csc\frac{\pi}{6}=\frac{1}{\sin\frac{\pi}{6}}`,T`=\frac{1}{\frac{1}{2}}=2`]),
     refItem(T`\csc330^\circ`,330,[],330,'330^\\circ',T`\(\theta=330^\circ\) زاوية في الربع الرابع، و \(\csc\) سالب فيه`,T`\theta'=360^\circ-\theta=360^\circ-330^\circ=30^\circ`,'\\theta\'=30^\\circ',[T`\Rightarrow\csc330^\circ=\frac{1}{\sin330^\circ}=\frac{1}{-\sin30^\circ}`,T`=\frac{1}{-\frac{1}{2}}=-2`]),
     refItem(T`\tan315^\circ`,315,[],315,'315^\\circ',T`\(\theta=315^\circ\) زاوية في الربع الرابع، و \(\tan\) سالب فيه`,T`\theta'=360^\circ-\theta=360^\circ-315^\circ=45^\circ`,'\\theta\'=45^\\circ',[T`\Rightarrow\tan315^\circ=-\tan45^\circ=-1`]),
-    refItem(T`\cot\left(-\dfrac{4\pi}{3}\right)`,-240,[[T`\(-\dfrac{4\pi}{3}<0\)`,T`-\frac{4\pi}{3}+2\pi=-\frac{4\pi}{3}+\frac{6\pi}{3}=\frac{2\pi}{3}`]],120,'\\frac{2\\pi}{3}',T`\(\theta=\dfrac{2\pi}{3}\) زاوية في الربع الثاني، و \(\cot\) سالب فيه`,T`\theta'=\pi-\theta=\pi-\frac{2\pi}{3}=\frac{\pi}{3}`,'\\theta\'=\\frac{\\pi}{3}',[T`\Rightarrow\cot\left(-\frac{4\pi}{3}\right)=-\cot\frac{\pi}{3}=-\frac{1}{\sqrt{3}}`])]},
+    refItem(T`\cot\left(-\dfrac{4\pi}{3}\right)`,-240,[[T`\(-\dfrac{4\pi}{3}<0\)`,T`-\frac{4\pi}{3}+2\pi=-\frac{4\pi}{3}+\frac{6\pi}{3}=\frac{2\pi}{3}`]],120,'\\frac{2\\pi}{3}',T`\(\theta=\dfrac{2\pi}{3}\) زاوية في الربع الثاني، و \(\cot\) سالب فيه`,T`\theta'=\pi-\theta=\pi-\frac{2\pi}{3}=\frac{\pi}{3}`,'\\theta\'=\\frac{\\pi}{3}',[T`\Rightarrow\cot\left(-\frac{4\pi}{3}\right)=-\cot\frac{\pi}{3}=-\frac{1}{\sqrt{3}}`,[T`ننطق المقام:`,T`=-\frac{1}{\sqrt{3}}\times\frac{\sqrt{3}}{\sqrt{3}}=-\frac{\sqrt{3}}{3}`]])]},
   {id:'L2T4',q:T`جد قيمة كل من الاقترانات المثلثية الخمسة المتبقية للزاوية \(\theta\) حيث أن: \(\sec\theta=\sqrt{3}\,,\ \sin\theta<0\)`,items:[
     {t:T`\(\sec\theta=\sqrt{3}\)`,steps:(()=>{const P={k:'pt',x:1,y:-1.4142,pl:'',lx:'1',ly:'-\\sqrt{2}',lr:'r=\\sqrt{3}',q:4};return [
       st(T`\(\sin\theta<0\) سالب، \(\sec\theta>0\) موجب \(\Leftarrow\) الربع الرابع`,'',{k:'pt',x:1,y:-1.4142,pl:'',q:4}),
@@ -474,10 +484,14 @@ const LESSONS=[
       st('',T`a^2=2\;\Rightarrow\;a=\pm\sqrt{2}`),
       st(T`الطول لا يمكن أن يكون سالبا \(\Rightarrow a=\sqrt{2}\) (المقابل)، وإشارته في الحل سالبة لأننا في الربع الرابع.`,'',Object.assign({},P,{leg:1,r:1,th:1})),
       st(`<span class="r6" dir="ltr">\\(\\sin\\theta=\\)${AF('المقابل','الوتر')}\\(=-\\dfrac{\\sqrt{2}}{\\sqrt{3}}\\)</span>`),
+      st(T`ننطق المقام:`,T`\sin\theta=-\frac{\sqrt{2}}{\sqrt{3}}\times\frac{\sqrt{3}}{\sqrt{3}}=-\frac{\sqrt{6}}{3}`),
       st(`<span class="r6" dir="ltr">\\(\\cos\\theta=\\)${AF('المجاور','الوتر')}\\(=\\dfrac{1}{\\sqrt{3}}\\)</span>`),
+      st(T`ننطق المقام:`,T`\cos\theta=\frac{1}{\sqrt{3}}\times\frac{\sqrt{3}}{\sqrt{3}}=\frac{\sqrt{3}}{3}`),
       st(`<span class="r6" dir="ltr">\\(\\tan\\theta=\\)${AF('المقابل','المجاور')}\\(=-\\dfrac{\\sqrt{2}}{1}=-\\sqrt{2}\\)</span>`),
       st(`<span class="r6" dir="ltr">\\(\\csc\\theta=\\)${AF('الوتر','المقابل')}\\(=-\\dfrac{\\sqrt{3}}{\\sqrt{2}}\\)</span>`),
-      st(`<span class="r6" dir="ltr">\\(\\cot\\theta=\\)${AF('المجاور','المقابل')}\\(=-\\dfrac{1}{\\sqrt{2}}\\)</span>`,'',undefined,{done:1})];})()}]},
+      st(T`ننطق المقام:`,T`\csc\theta=-\frac{\sqrt{3}}{\sqrt{2}}\times\frac{\sqrt{2}}{\sqrt{2}}=-\frac{\sqrt{6}}{2}`),
+      st(`<span class="r6" dir="ltr">\\(\\cot\\theta=\\)${AF('المجاور','المقابل')}\\(=-\\dfrac{1}{\\sqrt{2}}\\)</span>`),
+      st(T`ننطق المقام:`,T`\cot\theta=-\frac{1}{\sqrt{2}}\times\frac{\sqrt{2}}{\sqrt{2}}=-\frac{\sqrt{2}}{2}`,undefined,{done:1})];})()}]},
   {id:'L2T5',q:'جد قيمة كل مما يأتي (إن وجدت)، في الفترة المعطاة إزاء كل منها:',items:[
     {t:T`\(\sin^{-1}\left(-\dfrac{1}{2}\right)\)`,steps:[
       st(T`المطلوب: \(\sin^{-1}\left(-\dfrac{1}{2}\right)\) في الفترة \(\left[-\dfrac{\pi}{2}\,,\dfrac{\pi}{2}\right]\)`,'',{k:'inv',fn:'sin',rng:1}),
@@ -504,7 +518,7 @@ function ptItem(x,y,ptex,rl,rv,rlab,six6){
   S.push(st(T`نظرية فيثاغورس بتعويض \((x=${x}\,,\ y=${y})\):`,rl[0],Object.assign({},B,{th:1,leg:1,lx:'x='+x,ly:'y='+y})));
   rl.slice(1).forEach(t=>S.push(st('',t)));
   S.push(st(T`الوتر \(r=${rv}\)`,'',Object.assign({},B,{th:1,leg:1,r:1,lr:rlab,lx:'x='+x,ly:'y='+y})));
-  six6.forEach(t=>S.push(st('',t)));S[S.length-1].done=1;
+  six6.forEach(t=>S.push(Array.isArray(t)?st(t[0],t[1]):st('',t)));S[S.length-1].done=1;
   return {t:T`\(${ptex}\)`,steps:S};
 }
 function refItem(title,deg0,red,deg,lab,qtxt,rtex,rlab,res){
@@ -513,7 +527,7 @@ function refItem(title,deg0,red,deg,lab,qtxt,rtex,rlab,res){
   const q=quadOf(deg);
   S.push(st(qtxt,'',{k:'ang',q,rays:[{k:'c0',th:deg,lab}]}));
   S.push(st('نحدد الزاوية المرجعية \\(\\theta\'\\) لها من خلال العلاقة:',rtex,{k:'ang',q,rays:[{k:'c0',th:deg,lab}],rf:{th:deg,lab:rlab}}));
-  res.forEach(t=>S.push(st('',t)));S[S.length-1].done=1;
+  res.forEach(t=>S.push(Array.isArray(t)?st(t[0],t[1]):st('',t)));S[S.length-1].done=1;
   return {t:T`\(${title}\)`,steps:S};
 }
 function lbl0(d){return {'-120':'-\\frac{2\\pi}{3}','510':'\\frac{17\\pi}{6}','330':'330^\\circ','315':'315^\\circ','-240':'-\\frac{4\\pi}{3}'}[d]||''}
@@ -533,15 +547,16 @@ function L3T1(){
     S.push(st('نطابق مع جدول الرسومات:'+gTable(cand),'',{k:'grid6',cand}));
     if(!tie){S.push(st(T`الخصائص تطابقت مع رسمة واحدة فقط ${why||''}، إذن التمثيل البياني المناسب هو \((${ans})\).`,'',{k:'grid6',cand,sel:ans},{done:1}));}
     else{const [px,pt,yv,pgx]=tie;
-      S.push(st(T`الخصائص متساوية في الرسمتين \((${cand[0]})\) و \((${cand[1]})\)، فننتقل لاختيار نقطة نعوضها في الاقتران ونقارن صورتها في كل رسمة. نختار \(x=${px}\):`,pt,{k:'grid6',cand}));
+      S.push(st(T`الخصائص متساوية في الرسمتين \((${cand[0]})\) و \((${cand[1]})\)، فننتقل لاختيار نقطة نعوضها في الاقتران ونقارن صورتها في كل رسمة. نختار \(x=${px}\):`,[].concat(pt)[0],{k:'grid6',cand}));
+      [].concat(pt).slice(1).forEach(t=>S.push(st('',t)));
       S.push(st(T`في كل رسمة نرى صورة \(x=${px}\): ${pgx}`,'',{k:'grid6',cand,pt:[Math.PI/2,yv,y=>'y='+Math.round(y)]}));
       S.push(st(T`الصورة \(${yv}\) تتحقق في الرسمة \((${ans})\) فقط، إذن التمثيل البياني المناسب هو \((${ans})\).`,'',{k:'grid6',cand,sel:ans,pt:[Math.PI/2,yv,y=>'y='+Math.round(y)]},{done:1}));}
     return {t:T`\(${title}\)`,steps:S};};
   items.push(F(T`g(x)=-2+\sin(2x+\pi)`,[[T`نكتب القاعدة بإخراج \(b\) عاملًا مشتركًا:`,T`g(x)=\sin2\left(x+\frac{\pi}{2}\right)-2`],[T`\(a=1\,,\ b=2\,,\ d=-2\)`,'']],'-2','1',T`\dfrac{2\pi}{2}=\pi`,'f',null,'f'));
   items.push(F(T`g(x)=-3+\cos x`,[[T`\(a=1\,,\ b=1\,,\ d=-3\)`,'']],'-3','1',T`\dfrac{2\pi}{1}=2\pi`,'e',null,'e'));
   items.push(F(T`g(x)=1+\sin\left(\frac{1}{2}x\right)`,[[T`\(a=1\,,\ b=\frac{1}{2}\,,\ d=1\)`,'']],'1','1',T`\dfrac{2\pi}{\frac{1}{2}}=2\pi\times2=4\pi`,'c',null,'c'));
-  items.push(F(T`g(x)=-\sin(x+\pi)`,[[T`\(a=-1\,,\ b=1\,,\ d=0\)`,'']],'0','|-1|=1',T`\dfrac{2\pi}{1}=2\pi`,'ab',['\\frac{\\pi}{2}',T`g\left(\frac{\pi}{2}\right)=-\sin\left(\frac{\pi}{2}+\pi\right)=-\sin\frac{3\pi}{2}=-(-1)=1`,1,T`في \((a)\) الصورة \(-1\)، وفي \((b)\) الصورة \(1\)`],'b'));
-  items.push(F(T`g(x)=\cos\left(x+\frac{\pi}{2}\right)`,[[T`\(a=1\,,\ b=1\,,\ d=0\)`,'']],'0','1',T`\dfrac{2\pi}{1}=2\pi`,'ab',['\\frac{\\pi}{2}',T`g\left(\frac{\pi}{2}\right)=\cos\left(\frac{\pi}{2}+\frac{\pi}{2}\right)=\cos\pi=-1`,-1,T`في \((a)\) الصورة \(-1\)، وفي \((b)\) الصورة \(1\)`],'a'));
+  items.push(F(T`g(x)=-\sin(x+\pi)`,[[T`\(a=-1\,,\ b=1\,,\ d=0\)`,'']],'0','|-1|=1',T`\dfrac{2\pi}{1}=2\pi`,'ab',['\\frac{\\pi}{2}',[T`g\left(\frac{\pi}{2}\right)=-\sin\left(\frac{\pi}{2}+\pi\right)=-\sin\frac{3\pi}{2}`,T`=-(-1)=1`],1,T`في \((a)\) الصورة \(-1\)، وفي \((b)\) الصورة \(1\)`],'b'));
+  items.push(F(T`g(x)=\cos\left(x+\frac{\pi}{2}\right)`,[[T`\(a=1\,,\ b=1\,,\ d=0\)`,'']],'0','1',T`\dfrac{2\pi}{1}=2\pi`,'ab',['\\frac{\\pi}{2}',[T`g\left(\frac{\pi}{2}\right)=\cos\left(\frac{\pi}{2}+\frac{\pi}{2}\right)`,T`=\cos\pi=-1`],-1,T`في \((a)\) الصورة \(-1\)، وفي \((b)\) الصورة \(1\)`],'a'));
   items.push(F(T`g(x)=1+2\cos\left(\frac{1}{2}x+\frac{\pi}{2}\right)`,[[T`نكتب القاعدة بإخراج \(b\) عاملًا مشتركًا:`,T`g(x)=2\cos\frac{1}{2}\left(x+\pi\right)+1`],[T`\(a=2\,,\ b=\frac{1}{2}\,,\ d=1\)`,'']],'1','2',T`\dfrac{2\pi}{\frac{1}{2}}=2\pi\times2=4\pi`,'d',null,'d'));
   return items;
 }

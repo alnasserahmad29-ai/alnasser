@@ -51,6 +51,7 @@ body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-seri
 .st{display:flex;gap:10px;padding:7px 10px;margin:0 8px 6px;border-right:5px solid transparent;transition:background .3s,border-color .3s;animation:in .45s ease;cursor:pointer}
 .st .bd{flex:1;min-width:0}.st .tx{font-weight:700}
 .st .dm{direction:ltr;text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.st .dm .katex{white-space:nowrap}.st .dm .dml{display:block;padding:1px 0}
 .st.cur{background:#fff8f3;border-right-color:var(--orange)}
 .st.dn .num{background:var(--green)}.st.dn{background:rgba(77,227,193,.13)}.st.dn.cur{border-right-color:var(--green)}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -429,6 +430,30 @@ const $=id=>document.getElementById(id);
 const PI=Math.PI,sq=Math.sqrt,cb=Math.cbrt;
 const M=t=>katex.renderToString(t,{throwOnError:false});
 const rich=s=>String(s).replace(/\\\((.+?)\\\)/g,(_,t)=>M(t));
+/* سطر الرياضيات لا ينكسر داخل التعبير: إذا كان أعرض من الشاشة يُقسَم عند → أو = بين تعابير كاملة */
+function splitTop(t,lv){const out=[],eq=lv>1;let d=0,last=0,i=0;
+  while(i<t.length){const c=t[i];
+    if(c==='\\'){const m=/^\\([a-zA-Z]+|.)/.exec(t.slice(i));const w=m?m[1]:'';
+      if(w==='left'){d++;i+=5;continue;}if(w==='right'){d--;i+=6;continue;}
+      if(w==='qquad'&&d===0){i+=6;if(i>last&&i<t.length){out.push(t.slice(last,i));last=i;}continue;}
+      if(w==='rightarrow'&&d===0&&lv>0){let j=i;if(t.slice(j-2,j)==='\\ ')j-=2;if(j>last){out.push(t.slice(last,j));last=j;}i+=11;continue;}
+      i+=1+w.length;continue;}
+    if(c==='{')d++;else if(c==='}')d--;
+    else if(eq&&c==='='&&d===0&&i>last){out.push(t.slice(last,i));last=i;}
+    i++;}
+  out.push(t.slice(last));return out.filter(x=>x.trim());}
+function fitDm(d){const a=d.dataset.tex?null:d.querySelector('.katex annotation');const tex=d.dataset.tex||(a&&a.textContent);if(!tex)return;
+  const cw=d.clientWidth;if(!cw||d.dataset.fw==cw)return;d.dataset.tex=tex;d.dataset.fw=cw;
+  d.innerHTML=M(tex);if(d.scrollWidth<=cw+1)return;
+  const fits=x=>{d.innerHTML=M(x);return d.scrollWidth<=cw+1;};const clean=x=>x.replace(/^\\ /,'');
+  for(const lv of [0,1,2]){const P=splitTop(tex,lv);if(P.length<2)continue;const L=[];let cur=P[0];
+    for(const p of P.slice(1)){if(fits(cur+p))cur+=p;else{L.push(cur);cur=clean(p);}}L.push(cur);
+    if(L.every(fits)||lv===2){d.innerHTML=L.map(l=>`<span class="dml">${M(l)}</span>`).join('');return;}}
+  d.innerHTML=M(tex);}
+let fitQ=0;const fitAll=()=>{fitQ=0;document.querySelectorAll('#app .st .dm').forEach(fitDm);};
+const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(fitAll);};
+new MutationObserver(fitSoon).observe(document.getElementById('app'),{childList:true,subtree:true});
+addEventListener('resize',fitSoon);if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{document.querySelectorAll('#app .st .dm').forEach(d=>delete d.dataset.fw);fitSoon();});
 const nf=(v,d=2)=>{if(!isFinite(v))return'—';const r=+v.toFixed(d);return String(r)};
 /* ---------- رسم الأشكال ---------- */
 const FW=360,FH=300;
@@ -539,7 +564,7 @@ E5:{lb:'مثال 5',q:'نافذة على شكل مستطيل يعلوه نصف �
  v:'x',dom:[0,8/(2+PI)],f:x=>8*x-2*x*x-PI*x*x/2,fn:'A(x)',opt:8/(4+PI),kind:'max',un:'m^2',
  fig:x=>figWindow({x,y:4-x-PI*x/2,S:62}),
  rd:x=>[`x=${R2(x)}`,`y=${R2(4-x-PI*x/2)}`],
- st:[['أكبر كمية ضوء تعني أكبر مساحة:','A=2xy+\\frac{\\pi}{2}x^2'],['المحيط علاقة مساعدة:','8=2x+2y+\\pi x\\ \\rightarrow\\ y=4-x-\\frac{\\pi}{2}x'],['بالتعويض:','A(x)=8x-2x^2-\\frac{\\pi}{2}x^2'],['نشتق:','A\'(x)=8-4x-\\pi x=0\\ \\rightarrow\\ x=\\frac{8}{4+\\pi}'],['','A\'\'(x)=-4-\\pi<0\\ \\Rightarrow\\ \\text{عظمى}'],['النتيجة:','x=y=\\frac{8}{4+\\pi}\\approx1.12\\,m']],
+ st:[['أكبر كمية ضوء تعني أكبر مساحة:','A=2xy+\\frac{\\pi}{2}x^2'],['المحيط علاقة مساعدة:','8=2x+2y+\\pi x\\ \\rightarrow\\ y=4-x-\\frac{\\pi}{2}x'],['بالتعويض:','A(x)=8x-2x^2-\\pi x^2+\\frac{\\pi}{2}x^2'],['نشتق:','A\'(x)=8-4x-2\\pi x+\\pi x'],['بتجميع الحدود المتشابهة:','A\'(x)=8-4x-\\pi x=0\\ \\rightarrow\\ 8=x(4+\\pi)\\ \\rightarrow\\ x=\\frac{8}{4+\\pi}'],['','A\'\'(x)=-4-\\pi<0\\ \\Rightarrow\\ \\text{عظمى}'],['النتيجة:','x=y=\\frac{8}{4+\\pi}\\approx1.12\\,m']],
  ans:'\\(x=y=\\dfrac{8}{4+\\pi}\\approx1.12\\,m\\)'},
 E6:{lb:'مثال 6',q:'قطاع دائري محيطه \\(200\\,cm\\). أجد أكبر مساحة ممكنة للقطاع الدائري.',
  v:'r',dom:[24.5,100],f:r=>100*r-r*r,fn:'A(r)',opt:50,kind:'max',un:'cm^2',
@@ -587,19 +612,19 @@ E12:{lb:'مثال 12',q:'صندوق قاعدته مربعة طول ضلعها \\
  v:'x',dom:[0,18],f:x=>36*x*x-2*x**3,fn:'V(x)',opt:12,kind:'max',un:'cm^3',
  fig:x=>figBox({w:x,d:x,h:36-2*x,S:9,lw:'x',ld:'x',lh:'h'}),
  rd:x=>[`x=${R2(x)}`,`h=36-2x=${R2(36-2*x)}`],
- st:[['الحجم علاقة رئيسية:','V=x^2h'],['مجموع الأحرف (8 أحرف للقاعدتين و4 للارتفاع):','8x+4h=144\\ \\rightarrow\\ h=36-2x'],['بالتعويض:','V(x)=36x^2-2x^3'],['نشتق:','V\'(x)=72x-6x^2=0\\ \\rightarrow\\ x=0\\,,\\ x=12'],['','V\'\'(12)=72-144<0\\ \\Rightarrow\\ \\text{عظمى}'],['النتيجة:','x=12\\,,\\ h=12\\ (cm)']],
+ st:[['الحجم علاقة رئيسية:','V=x^2h'],['مجموع الأحرف (8 أحرف للقاعدتين و4 للارتفاع):','8x+4h=144\\ \\rightarrow\\ h=36-2x'],['بالتعويض:','V(x)=36x^2-2x^3'],['نشتق:','V\'(x)=72x-6x^2=0\\ \\rightarrow\\ x=0\\,,\\ x=12'],['نختبر بالمشتقة الثانية: موجبة، عند \\(x=0\\) يوجد صغرى، وبالتالي تهمل لأن المطلوب هو العظمى:','V\'\'(x)=72-12x\\ \\rightarrow\\ V\'\'(0)=72'],['سالبة: عند \\(x=12\\) يكون حجم الصندوق أكبر ما يمكن.','V\'\'(12)=72-12(12)=-72'],['النتيجة:','x=12\\,,\\ h=12\\ (cm)']],
  ans:'\\(x=12\\,cm\\)'},
 E13:{lb:'مثال 13',q:'قطعة ورق مستطيلة \\(30\\,cm\\times20\\,cm\\)، قُصّ من زواياها مربعات طول ضلعها \\(x\\) ثم ثُنيت لتشكيل علبة. أجد اقتران الحجم، ثم قيمة \\(x\\) التي تجعل الحجم أكبر ما يمكن.',
  v:'x',dom:[0,10],f:x=>(30-2*x)*(20-2*x)*x,fn:'V(x)',opt:(50-sq(700))/6,kind:'max',un:'cm^3',
  fig:x=>figPaper({L:30,W:20,x}),
  rd:x=>[`x=${R2(x)}`,`\\text{القاعدة: }(${R2(30-2*x)})\\times(${R2(20-2*x)})`],
- st:[['أبعاد العلبة \\(30-2x\\,,\\ 20-2x\\,,\\ x\\):','V=(30-2x)(20-2x)x'],['① بفك الأقواس:','V(x)=600x-100x^2+4x^3'],['② نشتق:','V\'(x)=600-200x+12x^2=0\\ \\rightarrow\\ 3x^2-50x+150=0'],['بالقانون العام:','x=\\frac{50\\pm\\sqrt{700}}{6}\\ \\rightarrow\\ x\\approx3.9\\ \\text{أو}\\ x\\approx12.7'],['\\(x\\approx12.7\\) مرفوضة لأن \\(20-2x<0\\):','V\'\'(3.9)=24(3.9)-200<0\\ \\Rightarrow\\ \\text{عظمى}']],
+ st:[['أبعاد العلبة \\(30-2x\\,,\\ 20-2x\\,,\\ x\\):','V=(30-2x)(20-2x)x'],['① بفك الأقواس:','V(x)=600x-100x^2+4x^3'],['② نشتق:','V\'(x)=600-200x+12x^2=0\\ \\rightarrow\\ 3x^2-50x+150=0'],['بالقانون العام:','x=\\frac{50\\pm\\sqrt{700}}{6}\\ \\rightarrow\\ x\\approx3.9\\ \\text{أو}\\ x\\approx12.7'],['نختبر بالمشتقة الثانية: موجبة، صغرى عند \\(x\\approx12.7\\) تهمل:','V\'\'(x)=24x-200\\ \\rightarrow\\ V\'\'(12.7)=24(12.7)-200=104.8'],['سالبة، عظمى: عند \\(x\\approx3.9\\) يكون الحجم أكبر ما يمكن.','V\'\'(3.9)=24(3.9)-200=-106.4']],
  ans:'\\(x=\\dfrac{50-\\sqrt{700}}{6}\\approx3.9\\,cm\\)'},
 T2:{lb:'تدريب 2',q:'قطعة ورق مربعة طولها \\(20\\,cm\\)، قُصّ من زواياها مربعات طول ضلعها \\(x\\) ثم ثُنيت لتشكيل علبة. أجد قيمة \\(x\\) التي تجعل حجم العلبة أكبر ما يمكن.',
  v:'x',dom:[0,10],f:x=>(20-2*x)**2*x,fn:'V(x)',opt:10/3,kind:'max',un:'cm^3',
  fig:x=>figPaper({L:20,W:20,x}),
  rd:x=>[`x=${R2(x)}`,`\\text{القاعدة: }(${R2(20-2*x)})\\times(${R2(20-2*x)})`],
- st:[['أبعاد العلبة \\(20-2x\\,,\\ 20-2x\\,,\\ x\\):','V=(20-2x)^2x=400x-80x^2+4x^3'],['نشتق:','V\'(x)=400-160x+12x^2=0\\ \\rightarrow\\ 3x^2-40x+100=0'],['بالتحليل:','(3x-10)(x-10)=0\\ \\rightarrow\\ x=\\frac{10}{3}\\ \\text{أو}\\ x=10'],['\\(x=10\\) مرفوضة (لا تتكون علبة):','V\'\'\\left(\\frac{10}{3}\\right)=24\\left(\\frac{10}{3}\\right)-160<0\\ \\Rightarrow\\ \\text{عظمى}']],
+ st:[['أبعاد العلبة \\(20-2x\\,,\\ 20-2x\\,,\\ x\\):','V=(20-2x)^2x=400x-80x^2+4x^3'],['نشتق:','V\'(x)=400-160x+12x^2=0\\ \\rightarrow\\ 3x^2-40x+100=0'],['بالتحليل:','(3x-10)(x-10)=0\\ \\rightarrow\\ x=\\frac{10}{3}\\ \\text{أو}\\ x=10'],['نختبر بالمشتقة الثانية: موجبة، صغرى عند \\(x=10\\) تهمل:','V\'\'(x)=24x-160\\ \\rightarrow\\ V\'\'(10)=240-160=80'],['سالبة، عظمى: عند \\(x=\\frac{10}{3}\\) يكون حجم العلبة أكبر ما يمكن.','V\'\'\\left(\\frac{10}{3}\\right)=80-160=-80']],
  ans:'\\(x=\\dfrac{10}{3}\\,cm\\)'},
 E14:{lb:'مثال 14',q:'أسطوانة دائرية قائمة حجمها \\(128\\pi\\,cm^3\\). أجد نصف قطر القاعدة الذي يجعل المساحة الكلية أقل ما يمكن.',
  v:'r',dom:[2,8],f:r=>256*PI/r+2*PI*r*r,fn:'A(r)',opt:4,kind:'min',un:'cm^2',
@@ -745,7 +770,7 @@ R19A:{lb:'مثال 19',tag:'معدل التغير',q:'يمثل الاقتران 
  st:[RSTEP('تجهيز للاشتقاق:','N(t)=400\\left(1-3\\left(t^2+2\\right)^{-2}\\right)'),RSTEP('بالاشتقاق:','N\'(t)=\\frac{4800t}{\\left(t^2+2\\right)^3}'),RSTEP('','N\'(1)=\\frac{4800}{27}\\approx177.78')],ans:'\\(N\'(1)\\approx177.78\\) خلية لكل يوم'},
 R19B:{lb:'مثال 19',tag:'معدل التغير',q:'يمثل الاقتران \\(N(t)=400\\left(1-\\dfrac{3}{\\left(t^2+2\\right)^2}\\right)\\) عدد الخلايا البكتيرية بعد \\(t\\) يومًا. أجد معدل تغير \\(N\\) بالنسبة إلى \\(t\\) عندما \\(t=4\\)',
  v:'t',dom:[0,6],f:t=>400*(1-3/(t*t+2)**2),df:t=>4800*t/(t*t+2)**3,fn:'N(t)',dn:'N\'(t)',rn:'N\'(t)',opt:4,kind:'tan',un:'',fig:t=>figRate(Q.R19B,t),rd:t=>[`t=${R2(t)}`,`N=${R2(400*(1-3/(t*t+2)**2))}`],goT:'اذهب إلى t = 4',
- st:[RSTEP('من البند الأول:','N\'(t)=\\frac{4800t}{\\left(t^2+2\\right)^3}'),RSTEP('','N\'(4)=\\frac{4800(4)}{(16+2)^3}\\approx3.292'),RSTEP('لاحظ:','\\text{معدل الزيادة يقل كلما مر الزمن}')],ans:'\\(N\'(4)\\approx3.292\\) خلية لكل يوم'},
+ st:[RSTEP('من البند الأول:','N\'(t)=\\frac{4800t}{\\left(t^2+2\\right)^3}'),RSTEP('','N\'(4)=\\frac{4800(4)}{(16+2)^3}\\approx3.292'),RSTEP('لاحظ: معدل الزيادة عند \\(t=4\\) أقل منه عند \\(t=1\\):','N\'(4)\\approx3.292<N\'(1)\\approx177.78')],ans:'\\(N\'(4)\\approx3.292\\) خلية لكل يوم'},
 RT5:{lb:'تدريب 5',tag:'معدل التغير',q:'يمثل الاقتران \\(C(x)=1000\\sqrt{x^2-0.1x}\\) تكلفة إنتاج \\(x\\) قطعة (بآلاف الدنانير). أجد معدل تغير التكلفة بالنسبة إلى عدد القطع، ثم أجده عندما يكون عدد القطع \\(20\\) قطعة.',
  v:'x',dom:[.2,30],f:x=>1000*Math.sqrt(x*x-.1*x),df:x=>500*(2*x-.1)/Math.sqrt(x*x-.1*x),fn:'C(x)',dn:'C\'(x)',rn:'C\'(x)',opt:20,kind:'tan',un:'',fig:x=>figRate(Q.RT5,x),rd:x=>[`x=${R2(x)}`,`C=${nf(1000*Math.sqrt(x*x-.1*x),0)}`],goT:'اذهب إلى x = 20',
  st:[RSTEP('① المطلوب \\(C\'(x)\\):','C\'(x)=\\frac{1000(2x-0.1)}{2\\sqrt{x^2-0.1x}}=\\frac{500(2x-0.1)}{\\sqrt{x^2-0.1x}}'),RSTEP('② المطلوب \\(C\'(20)\\):','C\'(20)=\\frac{500(39.9)}{\\sqrt{398}}=\\frac{19950}{\\sqrt{398}}\\approx1000')],ans:'التكلفة تزداد بمعدل \\(1000\\) ألف دينار تقريبًا لكل قطعة'},
@@ -777,7 +802,7 @@ T0:{lb:'مثال توضيحي',tag:'معادلة المماس والعمودي',
   {c:'ميل المستقيم L',t:'أجد ميل المستقيم \\(L\\).',mode:'show',fin:{lines:[{m:-1,x0:1,y0:1,col:OR,lab:'L',lx:.25}],rise:[0,2,2,0],pts:[{x:0,y:2,lab:'(0,2)',d:'l'},{x:2,y:0,lab:'(2,0)',d:'b'}]},
    st:[['المطلوب ميل المستقيم \\(L\\)، وهو يمر بالنقطتين \\((0,2)\\,,\\ (2,0)\\)','m_L=\\frac{\\Delta y}{\\Delta x}=\\frac{y_2-y_1}{x_2-x_1}=\\frac{2-0}{0-2}=-1']]},
   {c:'العلاقة بين الميلين',t:'ما العلاقة بين ميل منحنى الاقتران \\(f(x)\\) عند النقطة \\((1,1)\\) وميل المستقيم \\(L\\)؟',mode:'sec',x0:1,h0:-.62,fin:{lines:[{m:-1,x0:1,y0:1,col:OR,lab:'L',lx:.25}]},
-   st:[['',MT+'=m_L=-1'],['الميل متساوٍ، وهذا يؤكد أن ميل المماس هو المشتقة عند نقطة التماس.','']]}]},
+   st:[['',MT+'=m_L=-1'],['الميل متساوٍ، إذن ميل المماس هو المشتقة عند نقطة التماس.','']]}]},
 T16:{lb:'مثال 16',tag:'معادلة المماس والعمودي',q:'يبين الشكل المجاور منحنى الاقتران \\(y=6x-x^2\\).',
  win:{xmin:-1,xmax:7,ymin:-2,ymax:10.6},cv:[{f:x=>6*x-x*x,a:-.3,b:6.3,lab:'y=6x-x^2',lx:4.6}],
  qs:[{c:'معادلة المماس',t:'أجد معادلة المماس لمنحنى الاقتران عند النقطة \\(P\\).',mode:'sec',x0:1,h0:3.2,P:'P',fin:{lines:[{m:4,x0:1,y0:5,col:OR,lab:'y=4x+1',lx:2}]},
@@ -803,7 +828,7 @@ T24:{lb:'مثال 24',tag:'معادلة المماس والعمودي',q:'يبي
 X11:{lb:'مثال 11',tag:'القيم القصوى المحلية',q:'يمثل الشكل المجاور منحنى الاقتران \\(f(x)=x^3-6x^2+9x\\)، وتمثل \\(A\\) نقطة عظمى محلية للاقتران \\(f\\)، و \\(B\\) نقطة صغرى محلية له. أجد إحداثيي النقطة \\(A\\).',
  win:{xmin:-.8,xmax:4.6,ymin:-1.6,ymax:6.4},cv:[{f:x=>x**3-6*x*x+9*x,df:x=>3*x*x-12*x+9,a:-.16,b:4.28,lab:'f(x)',lx:3.85,dy:0}],
  qs:[{c:'الحل',t:'حرّك النقطة على المنحنى وراقب ميل المماس',mode:'move',xa:-.1,xb:4.15,stops:[1,3],fin:{pts:[{x:1,y:4,lab:'A(1,4)',d:'t'},{x:3,y:0,lab:'B(3,0)',d:'b'}]},
-   st:[['عند النقطة العظمى أو الصغرى المحلية يكون المماس أفقيًا:','f\'(x)=3x^2-12x+9=0'],['بالقسمة على \\(3\\):','x^2-4x+3=0\\ \\rightarrow\\ (x-3)(x-1)=0'],['','x=3\\,,\\ x=1'],['من الرسم تقع \\(A\\) عند \\(x=1\\):','x=1\\ \\rightarrow\\ y=1-6+9=4'],['','A(1,4)\\ \\text{نقطة عظمى محلية}']]}]}
+   st:[['عند النقطة العظمى أو الصغرى المحلية يكون المماس أفقيًا:','f\'(x)=3x^2-12x+9=0'],['بالقسمة على \\(3\\):','x^2-4x+3=0\\ \\rightarrow\\ (x-3)(x-1)=0'],['','x=3\\,,\\ x=1'],['نختبر إشارة المشتقة: \\(+\\) ثم \\(-\\) ثم \\(+\\)، فعند \\(x=1\\) يتحول الاقتران من متزايد إلى متناقص (عظمى محلية):','x=1\\ \\rightarrow\\ y=1-6+9=4'],['','A(1,4)\\ \\text{نقطة عظمى محلية}']]}]}
 };
 /* ---------- الرسم ---------- */
 function tPlot(el,P,S){const W=640,H=440,g=14,w=P.win,{xmin,xmax,ymin,ymax}=w;
